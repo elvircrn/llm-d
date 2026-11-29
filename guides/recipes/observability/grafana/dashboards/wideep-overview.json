@@ -6077,17 +6077,17 @@
    {
     "name": "deployment",
     "type": "custom",
-    "query": "wide-ep-dsv41-flash",
+    "query": "wide-ep-ds41x",
     "current": {
      "selected": true,
-     "text": "wide-ep-dsv41-flash",
-     "value": "wide-ep-dsv41-flash"
+     "text": "wide-ep-ds41x",
+     "value": "wide-ep-ds41x"
     },
     "options": [
      {
       "selected": true,
-      "text": "wide-ep-dsv41-flash",
-      "value": "wide-ep-dsv41-flash"
+      "text": "wide-ep-ds41x",
+      "value": "wide-ep-ds41x"
      }
     ],
     "includeAll": false,

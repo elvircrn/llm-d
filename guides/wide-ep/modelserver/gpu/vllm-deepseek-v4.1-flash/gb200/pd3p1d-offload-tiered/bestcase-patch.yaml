@@ -1,7 +1,7 @@
 apiVersion: leaderworkerset.x-k8s.io/v1
 kind: LeaderWorkerSet
 metadata:
-  name: wide-ep-dsv41-flash-prefill
+  name: wide-ep-ds41x-prefill
 spec:
   leaderWorkerTemplate:
     workerTemplate:
@@ -17,7 +17,7 @@ spec:
 apiVersion: leaderworkerset.x-k8s.io/v1
 kind: LeaderWorkerSet
 metadata:
-  name: wide-ep-dsv41-flash-decode
+  name: wide-ep-ds41x-decode
 spec:
   leaderWorkerTemplate:
     workerTemplate:

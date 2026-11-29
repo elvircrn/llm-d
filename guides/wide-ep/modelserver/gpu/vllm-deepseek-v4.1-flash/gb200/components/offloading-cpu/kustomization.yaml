@@ -6,7 +6,7 @@ patches:
       apiVersion: leaderworkerset.x-k8s.io/v1
       kind: LeaderWorkerSet
       metadata:
-        name: wide-ep-dsv41-flash-prefill
+        name: wide-ep-ds41x-prefill
       spec:
         leaderWorkerTemplate:
           workerTemplate:

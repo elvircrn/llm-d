@@ -11,4 +11,4 @@ patches:
       group: leaderworkerset.x-k8s.io
       version: v1
       kind: LeaderWorkerSet
-      name: wide-ep-dsv41-flash-decode
+      name: wide-ep-ds41x-decode

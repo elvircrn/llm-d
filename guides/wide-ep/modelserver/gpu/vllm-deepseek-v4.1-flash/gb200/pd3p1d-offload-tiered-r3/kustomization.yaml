@@ -7,7 +7,7 @@ patches:
       group: leaderworkerset.x-k8s.io
       version: v1
       kind: LeaderWorkerSet
-      name: wide-ep-dsv41-flash-decode
+      name: wide-ep-ds41x-decode
     patch: |-
       - op: replace
         path: /spec/leaderWorkerTemplate/workerTemplate/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/key
@@ -16,7 +16,7 @@ patches:
       group: leaderworkerset.x-k8s.io
       version: v1
       kind: LeaderWorkerSet
-      name: wide-ep-dsv41-flash-prefill
+      name: wide-ep-ds41x-prefill
     patch: |-
       - op: replace
         path: /spec/leaderWorkerTemplate/workerTemplate/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/key
