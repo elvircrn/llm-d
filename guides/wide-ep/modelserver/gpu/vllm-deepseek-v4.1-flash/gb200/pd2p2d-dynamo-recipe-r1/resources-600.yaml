@@ -1,4 +1,4 @@
-# 700Gi fits the shared nodes where cross-namespace workloads hold
+# 600Gi fits the shared nodes where cross-namespace workloads hold
 # the memory the 880Gi request cannot: the tier (300Gi shm) plus four
 # ranks' working sets sit well under it.
 apiVersion: leaderworkerset.x-k8s.io/v1
@@ -15,12 +15,12 @@ spec:
               requests:
                 cpu: "64"
                 ephemeral-storage: 256Gi
-                memory: 700Gi
+                memory: 600Gi
                 nvidia.com/gpu: "4"
               limits:
                 cpu: "64"
                 ephemeral-storage: 256Gi
-                memory: 700Gi
+                memory: 600Gi
                 nvidia.com/gpu: "4"
 ---
 apiVersion: leaderworkerset.x-k8s.io/v1
@@ -37,10 +37,10 @@ spec:
               requests:
                 cpu: "64"
                 ephemeral-storage: 256Gi
-                memory: 700Gi
+                memory: 600Gi
                 nvidia.com/gpu: "4"
               limits:
                 cpu: "64"
                 ephemeral-storage: 256Gi
-                memory: 700Gi
+                memory: 600Gi
                 nvidia.com/gpu: "4"
