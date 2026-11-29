@@ -1,0 +1,11 @@
+# 2 prefill replicas + 2 decode workers of the 050 p2p config: a
+# 4-node rack-3 footprint for nights when 7 nodes do not free at once.
+# Same per-pod shape (DP4 local), wide-EP, prefill p2p tier, decode on
+# the simple connector; the runner's churn fix tolerates clean deletes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r3
+patches:
+  - path: prefill-replicas.yaml
+  - path: decode-span.yaml

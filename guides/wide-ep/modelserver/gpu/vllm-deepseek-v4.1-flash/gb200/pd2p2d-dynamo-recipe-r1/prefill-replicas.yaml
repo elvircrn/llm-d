@@ -1,0 +1,6 @@
+apiVersion: leaderworkerset.x-k8s.io/v1
+kind: LeaderWorkerSet
+metadata:
+  name: wide-ep-ds41x-prefill
+spec:
+  replicas: 2
