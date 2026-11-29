@@ -9,3 +9,4 @@ resources:
 patches:
   - path: prefill-replicas.yaml
   - path: decode-span.yaml
+  - path: resources-700.yaml
