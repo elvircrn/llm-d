@@ -1,0 +1,10 @@
+# Full 3P+4D topology with the prefill retention interval doubled
+# (262144): 052 measured +2.7% net on the 2P2D shape, and 050-0415
+# left 8 points of realized cache hit on the table at c3018, where
+# the hit-rate sensitivity is largest.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r3
+patches:
+  - path: retention-262144.yaml
