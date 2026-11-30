@@ -1,10 +1,10 @@
-# Four-node recipe variant: two prefill replicas and a two-pod decode
-# group (16 GPUs), for capacity windows that cannot fit the 3P+4D or
-# 2P+4D layouts. Decode span shrinks to size 2; concurrency and engine
-# args are unchanged from the recipe base.
+# 2P2D footprint carrying both validated levers: retention interval
+# 262144 (052's +2.7% via realized cache hit) and dynamo-448125's
+# long-prefill-token-threshold 1024, which sends every prompt above
+# 1024 tokens down the prefill path in the PD split.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../pd2p1d-dynamo-recipe-r3
+  - ../pd2p2d-dynamo-recipe-r1
 patches:
-  - path: decode-span-2.yaml
+  - path: prefill-env-longprefill.yaml
