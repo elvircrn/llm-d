@@ -2,46 +2,46 @@ router:
   epp:
     pluginsConfigFile: dsv41-flash-pd-session-config.yaml
     pluginsCustomConfig:
-      dsv41-flash-pd-session-config.yaml: "plugins:\n  - type: metrics-data-source\n\
-        \    parameters:\n      scheme: http\n      path: /metrics\n      insecureSkipVerify:\
-        \ true\n      families:\n        - \"vllm:num_requests_waiting\"\n       \
-        \ - \"vllm:num_requests_running\"\n        - \"vllm:kv_cache_usage_perc\"\n\
-        \  - type: core-metrics-extractor\n    parameters:\n      engineConfigs:\n\
-        \        - name: vllm\n          queuedRequestsSpec: \"vllm:num_requests_waiting\"\
-        \n          runningRequestsSpec: \"vllm:num_requests_running\"\n         \
-        \ kvUsageSpec: \"vllm:kv_cache_usage_perc\"\n          loraSpec: \"\"\n  \
-        \        cacheInfoSpec: \"\"\n  - type: always-disagg-pd-decider\n  - type:\
-        \ disagg-profile-handler\n    parameters:\n      deciders:\n        prefill:\
-        \ always-disagg-pd-decider\n  - type: prefill-filter\n  - type: decode-filter\n\
-        \  - type: token-producer\n    parameters:\n      estimate: {}\n  - type:\
-        \ approx-prefix-cache-producer\n    parameters:\n      autoTune: false\n \
-        \     blockSizeTokens: 256\n      maxPrefixTokensToMatch: 262144\n      lruCapacityPerServer:\
-        \ 32768\n  - type: inflight-load-producer\n    parameters:\n      prefixMatchInfoProducerName:\
-        \ approx-prefix-cache-producer\n      addEstimatedOutputTokens: false\n  \
-        \    syncCrossReplicaState: false\n  - type: session-affinity-scorer\n   \
-        \ parameters:\n      profileName: prefill\n      strategy: session_id\n  \
-        \    sessionIdConfig:\n        sources:\n          - header: x-session-id\n\
-        \          - header: x-dynamo-session-id\n        evictionTtlSeconds: 14400\n\
-        \        evictionSweepSeconds: 60\n  - type: prefix-cache-scorer\n    parameters:\n\
-        \      prefixMatchInfoProducerName: approx-prefix-cache-producer\n  - type:\
-        \ token-load-scorer\n    parameters:\n      inFlightLoadProducerName: inflight-load-producer\n\
-        \      queueThresholdTokens: 131072\n  - type: active-request-scorer\n   \
-        \ parameters:\n      idleThreshold: 0\n      inFlightLoadProducerName: inflight-load-producer\n\
-        \  - type: queue-scorer\n  - type: running-requests-size-scorer\n  - type:\
-        \ max-score-picker\n  - type: utilization-detector\n    parameters:\n    \
-        \  queueDepthThreshold: 100000\n      kvCacheUtilThreshold: 1.0\n      headroom:\
-        \ 1.0\n      metricsStalenessThreshold: \"3600s\"\ndataLayer:\n  injectDefaults:\
-        \ false\n  sources:\n    - pluginRef: metrics-data-source\n      extractors:\n\
-        \        - pluginRef: core-metrics-extractor\nflowControl:\n  saturationDetector:\n\
-        \    pluginRef: utilization-detector\nschedulingProfiles:\n  - name: prefill\n\
-        \    plugins:\n      - pluginRef: prefill-filter\n      - pluginRef: token-load-scorer\n\
-        \        weight: 16\n      - pluginRef: session-affinity-scorer\n        weight:\
-        \ 8\n      - pluginRef: prefix-cache-scorer\n        weight: 8\n      - pluginRef:\
-        \ active-request-scorer\n        weight: 8\n      - pluginRef: queue-scorer\n\
-        \        weight: 4\n      - pluginRef: max-score-picker\n  - name: decode\n\
-        \    plugins:\n      - pluginRef: decode-filter\n      - pluginRef: active-request-scorer\n\
-        \        weight: 16\n      - pluginRef: running-requests-size-scorer\n   \
-        \     weight: 2\n      - pluginRef: queue-scorer\n        weight: 1\n    \
-        \  - pluginRef: max-score-picker\n"
+      dsv41-flash-pd-session-config.yaml: "apiVersion: llm-d.ai/v1alpha1\nkind: EndpointPickerConfig\n\
+        plugins:\n  - type: metrics-data-source\n    parameters:\n      scheme: http\n\
+        \      path: /metrics\n      insecureSkipVerify: true\n      families:\n \
+        \       - \"vllm:num_requests_waiting\"\n        - \"vllm:num_requests_running\"\
+        \n        - \"vllm:kv_cache_usage_perc\"\n  - type: core-metrics-extractor\n\
+        \    parameters:\n      engineConfigs:\n        - name: vllm\n          queuedRequestsSpec:\
+        \ \"vllm:num_requests_waiting\"\n          runningRequestsSpec: \"vllm:num_requests_running\"\
+        \n          kvUsageSpec: \"vllm:kv_cache_usage_perc\"\n          loraSpec:\
+        \ \"\"\n          cacheInfoSpec: \"\"\n  - type: always-disagg-pd-decider\n\
+        \  - type: disagg-profile-handler\n    parameters:\n      deciders:\n    \
+        \    prefill: always-disagg-pd-decider\n  - type: prefill-filter\n  - type:\
+        \ decode-filter\n  - type: token-producer\n    parameters:\n      estimate:\
+        \ {}\n  - type: approx-prefix-cache-producer\n    parameters:\n      autoTune:\
+        \ false\n      blockSizeTokens: 256\n      maxPrefixTokensToMatch: 262144\n\
+        \      lruCapacityPerServer: 32768\n  - type: inflight-load-producer\n   \
+        \ parameters:\n      prefixMatchInfoProducerName: approx-prefix-cache-producer\n\
+        \      addEstimatedOutputTokens: false\n      syncCrossReplicaState: false\n\
+        \  - type: session-affinity-scorer\n    parameters:\n      profileName: prefill\n\
+        \      strategy: session_id\n      sessionIdConfig:\n        sources:\n  \
+        \        - header: x-session-id\n          - header: x-dynamo-session-id\n\
+        \        evictionTtlSeconds: 14400\n        evictionSweepSeconds: 60\n  -\
+        \ type: prefix-cache-scorer\n    parameters:\n      prefixMatchInfoProducerName:\
+        \ approx-prefix-cache-producer\n  - type: token-load-scorer\n    parameters:\n\
+        \      inFlightLoadProducerName: inflight-load-producer\n      queueThresholdTokens:\
+        \ 131072\n  - type: active-request-scorer\n    parameters:\n      idleThreshold:\
+        \ 0\n      inFlightLoadProducerName: inflight-load-producer\n  - type: queue-scorer\n\
+        \  - type: running-requests-size-scorer\n  - type: max-score-picker\n  - type:\
+        \ utilization-detector\n    parameters:\n      queueDepthThreshold: 100000\n\
+        \      kvCacheUtilThreshold: 1.0\n      headroom: 1.0\n      metricsStalenessThreshold:\
+        \ \"3600s\"\ndataLayer:\n  injectDefaults: false\n  sources:\n    - pluginRef:\
+        \ metrics-data-source\n      extractors:\n        - pluginRef: core-metrics-extractor\n\
+        flowControl:\n  saturationDetector:\n    pluginRef: utilization-detector\n\
+        schedulingProfiles:\n  - name: prefill\n    plugins:\n      - pluginRef: prefill-filter\n\
+        \      - pluginRef: token-load-scorer\n        weight: 16\n      - pluginRef:\
+        \ session-affinity-scorer\n        weight: 8\n      - pluginRef: prefix-cache-scorer\n\
+        \        weight: 8\n      - pluginRef: active-request-scorer\n        weight:\
+        \ 8\n      - pluginRef: queue-scorer\n        weight: 4\n      - pluginRef:\
+        \ max-score-picker\n  - name: decode\n    plugins:\n      - pluginRef: decode-filter\n\
+        \      - pluginRef: active-request-scorer\n        weight: 16\n      - pluginRef:\
+        \ running-requests-size-scorer\n        weight: 2\n      - pluginRef: queue-scorer\n\
+        \        weight: 1\n      - pluginRef: max-score-picker\n"
     flags:
       v: 4
