@@ -45,3 +45,4 @@ router:
         \        weight: 1\n      - pluginRef: max-score-picker\n"
     flags:
       v: 4
+      allow-experimental-plugins: true
