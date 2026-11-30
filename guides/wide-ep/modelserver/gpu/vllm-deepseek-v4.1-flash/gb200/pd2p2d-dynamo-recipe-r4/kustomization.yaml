@@ -1,0 +1,10 @@
+# 2P2D footprint with the retention interval doubled again (524288):
+# 131072 -> 262144 delivered the only confirmed wins (hit 90.4 -> 91.9%,
+# +8.6% throughput), GPU KV sits at 13-16% so the longer window costs
+# nothing. EPP runs at v4 in the same campaign for rank-skew analysis.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd2p2d-dynamo-recipe-r1
+patches:
+  - path: retention-524288.yaml
