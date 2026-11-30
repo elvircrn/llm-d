@@ -8,9 +8,9 @@ router:
       allow-experimental-plugins: true
     pluginsConfigFile: dsv41-flash-pd-session-config.yaml
     pluginsCustomConfig:
-      dsv41-flash-pd-admission-config.yaml: "apiVersion: llm-d.ai/v1alpha1\nkind:\
-        \ EndpointPickerConfig\nplugins:\n- type: forward-prompt-token-ids\n  parameters:\n\
-        \    minTokens: 1024\n- type: always-disagg-pd-decider\n- type: disagg-profile-handler\n\
+      dsv41-flash-pd-session-config.yaml: "apiVersion: llm-d.ai/v1alpha1\nkind: EndpointPickerConfig\n\
+        plugins:\n- type: forward-prompt-token-ids\n  parameters:\n    minTokens:\
+        \ 1024\n- type: always-disagg-pd-decider\n- type: disagg-profile-handler\n\
         \  parameters:\n    deciders:\n      prefill: always-disagg-pd-decider\n-\
         \ type: token-producer\n  parameters:\n    modelName: deepseek-ai/DeepSeek-V4.1-Flash\n\
         \    vllm:\n      endpointDiscovery:\n        portRules:\n        - selector:\n\
