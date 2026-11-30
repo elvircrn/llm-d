@@ -1,0 +1,10 @@
+# 2P2D footprint with the prefill retention interval doubled again
+# (262144): 050-0415 left 8 points of realized cache hit on the table
+# (89.0% realized vs 97.2% theoretical) and GPU KV sat near idle, so
+# retention is the lever, not serving speed.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd2p2d-dynamo-recipe-r1
+patches:
+  - path: retention-262144.yaml
