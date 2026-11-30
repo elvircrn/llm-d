@@ -1,0 +1,7 @@
+# EPP klog verbosity 4: logs per-request scheduling decisions (plugin
+# scores, picker choices) so rank-level request skew can be attributed
+# to a filter or the picker. Layer on top of the session values.
+router:
+  epp:
+    flags:
+      v: 4
