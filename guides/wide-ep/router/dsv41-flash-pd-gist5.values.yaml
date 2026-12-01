@@ -19,10 +19,7 @@ router:
         \      lruCapacityPerServer: 524288\n  - type: inflight-load-producer\n  \
         \  parameters:\n      prefixMatchInfoProducerName: approx-prefix-cache-producer\n\
         \      addEstimatedOutputTokens: false\n      syncCrossReplicaState: false\n\
-        \      profileName: prefill\n      strategy: session_id\n      sessionIdConfig:\n\
-        \        sources:\n          - header: x-session-id\n          - header: x-dynamo-session-id\n\
-        \        evictionTtlSeconds: 14400\n        evictionSweepSeconds: 60\n  -\
-        \ type: prefix-cache-scorer\n    parameters:\n      prefixMatchInfoProducerName:\
+        \  - type: prefix-cache-scorer\n    parameters:\n      prefixMatchInfoProducerName:\
         \ approx-prefix-cache-producer\n  - type: token-load-scorer\n    parameters:\n\
         \      inFlightLoadProducerName: inflight-load-producer\n      queueThresholdTokens:\
         \ 67108864\n  - type: active-request-scorer\n    parameters:\n      idleThreshold:\
