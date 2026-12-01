@@ -1,0 +1,11 @@
+# Prefill offload restructure on the r4 serving stack: OFFLOADING_MODE=off
+# bypasses the entrypoint's p2p branch (no --enable-scale-out, no ZMQ
+# kv-events publisher) and VLLM_EXTRA_ARGS carries the connector stack
+# directly - push-mode Nixl plus a plain CPU offload tier, the shape
+# dynamo 448125 ran. Decode stays Nixl-only from r4.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r4
+patches:
+  - path: prefill-offload-env.yaml
