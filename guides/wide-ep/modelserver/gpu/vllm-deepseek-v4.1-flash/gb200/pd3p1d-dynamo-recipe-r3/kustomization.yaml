@@ -1,11 +1,9 @@
-# Dynamo 448125 recipe alignment on the fabric-KV chain, with the KV-events
-# publisher on vLLM's native per-rank ports: the endpoint stays at the
-# 5556 base and vLLM offsets each DP rank's publisher to 5556+rank, which
-# the EPP dials per ranked endpoint (socketPort + rankIndex). The
-# zmq-forwarder sidecar is deliberately absent: merging the four rank
-# publishers onto one port interleaves their sequence counters, which the
-# EPP reads as publisher restarts and answers by clearing the pod's index
-# state, wiping the prefix index continuously.
+# Dynamo 448125 recipe alignment on the fabric-KV chain. The KV-events
+# zmq publisher is deliberately absent: the gist EPP routing reads no KV
+# events. If it returns it must publish on vLLM's native per-rank ports
+# (5556+rank), never through a zmq-forwarder merging ranks onto one port:
+# the interleaved sequence counters read as publisher restarts and the
+# EPP clears the pod's index state on each one.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
