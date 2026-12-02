@@ -1,0 +1,11 @@
+# NUMA binding on both roles, matching dynamo 448125's recipe: each DP
+# rank pinned to its GPU's NUMA node (GPUs 0-1 -> node 0, 2-3 -> node 1,
+# verified by probe) with strict membind, and the spawn start method the
+# binding wrapper requires. Auto-binding was skipping on the fork default.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r5
+patches:
+  - path: numa-prefill.yaml
+  - path: numa-decode.yaml
