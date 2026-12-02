@@ -1,0 +1,109 @@
+apiVersion: leaderworkerset.x-k8s.io/v1
+kind: LeaderWorkerSet
+metadata:
+  name: wide-ep-ds41x-prefill
+spec:
+  leaderWorkerTemplate:
+    workerTemplate:
+      spec:
+        containers:
+          - name: vllm
+            env:
+              - name: PREFILL_EXTERNAL_LB
+                value: "0"
+            startupProbe:
+              httpGet:
+                port: rank0
+            livenessProbe:
+              httpGet:
+                port: rank0
+            readinessProbe:
+              httpGet:
+                port: rank0
+                path: /health
+          # Pinned to the campaign image digest; keep both in step.
+          - name: vllm-rank-proxy
+            image: docker.io/vllm/vllm-openai:cu135-nightly-aarch64@sha256:9b92e056cb9e963d897f9a286b10d97fc3aab39eb08e9aa770edbcd0b6b20099
+            command: ["python3", "-c"]
+            args:
+              - |
+                import asyncio
+                from aiohttp import ClientSession, TCPConnector, web
+
+                ENGINE = "http://127.0.0.1:8200"
+                BASE_PORT = 8000
+                RANKS = 4
+                HOP = frozenset({
+                    "connection", "keep-alive", "proxy-authenticate",
+                    "proxy-authorization", "te", "trailers",
+                    "transfer-encoding", "upgrade", "host", "content-length",
+                })
+
+                def wanted(line, rank):
+                    if 'engine="' not in line:
+                        return rank == 0
+                    return f'engine="{rank}"' in line
+
+                async def metrics(rank, session):
+                    async with session.get(ENGINE + "/metrics") as upstream:
+                        text = await upstream.text()
+                    kept = [line for line in text.splitlines() if wanted(line, rank)]
+                    return web.Response(text="\n".join(kept) + "\n",
+                                        content_type="text/plain")
+
+                async def forward(request, rank, session):
+                    if request.method == "GET" and request.path == "/metrics":
+                        return await metrics(rank, session)
+                    headers = {
+                        k: v for k, v in request.headers.items()
+                        if k.lower() not in HOP
+                    }
+                    headers["X-data-parallel-rank"] = str(rank)
+                    try:
+                        upstream = await session.request(
+                            request.method, ENGINE + request.path_qs,
+                            headers=headers, data=request.content,
+                        )
+                    except Exception:
+                        return web.Response(status=503)
+                    response = web.StreamResponse(status=upstream.status)
+                    for key, value in upstream.headers.items():
+                        if key.lower() not in HOP:
+                            response.headers[key] = value
+                    await response.prepare(request)
+                    try:
+                        async for chunk in upstream.content.iter_chunked(65536):
+                            await response.write(chunk)
+                        await response.write_eof()
+                    except Exception:
+                        pass
+                    finally:
+                        upstream.release()
+                    return response
+
+                async def main():
+                    connector = TCPConnector(limit=0, keepalive_timeout=300)
+                    async with ClientSession(
+                        connector=connector, auto_decompress=False
+                    ) as session:
+                        for rank in range(RANKS):
+                            app = web.Application()
+                            app.router.add_route(
+                                "*", "/{tail:.*}",
+                                lambda req, r=rank: forward(req, r, session),
+                            )
+                            runner = web.AppRunner(app, access_log=None)
+                            await runner.setup()
+                            await web.TCPSite(
+                                runner, "0.0.0.0", BASE_PORT + rank
+                            ).start()
+                        await asyncio.Event().wait()
+
+                asyncio.run(main())
+            resources:
+              requests:
+                cpu: "1"
+                memory: 2Gi
+              limits:
+                cpu: "2"
+                memory: 4Gi

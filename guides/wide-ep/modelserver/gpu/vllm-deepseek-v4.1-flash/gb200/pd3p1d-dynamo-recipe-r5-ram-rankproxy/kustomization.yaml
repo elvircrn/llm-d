@@ -1,0 +1,9 @@
+# One DP4 engine per prefill node with the four rank ports exposed by an
+# in-pod proxy: memory behaves like the single-engine run, routing keeps
+# per-rank endpoints.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r5-ram
+patches:
+  - path: prefill-rankproxy.yaml
