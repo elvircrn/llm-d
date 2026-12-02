@@ -1,7 +1,9 @@
-# NUMA binding on both roles, matching dynamo 448125's recipe: each DP
-# rank pinned to its GPU's NUMA node (GPUs 0-1 -> node 0, 2-3 -> node 1,
-# verified by probe) with strict membind, and the spawn start method the
-# binding wrapper requires. Auto-binding was skipping on the fork default.
+# NUMA binding on both roles with soft memory preference: strict
+# --membind (dynamo's slurm shape) OOM-kills inside the 880Gi pod cgroup,
+# because spawn duplicates process pages and each rank can only allocate
+# from its own node. Plain --numa-bind prefers the GPU-local node and
+# falls back to the other when full. The spawn start method is required
+# by the binding wrapper; auto-binding skipped on the fork default.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
