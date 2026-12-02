@@ -1,0 +1,11 @@
+# Auto-path NUMA binding: spawn start method only, no explicit --numa-bind.
+# The auto path engages soft --preferred memory policy on the GPU-local
+# node with cross-node fallback, avoiding the strict-membind OOM that
+# killed 064 inside the 880Gi pod cgroup.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r5
+patches:
+  - path: spawn-prefill.yaml
+  - path: spawn-decode.yaml
