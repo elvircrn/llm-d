@@ -161,8 +161,6 @@ spec:
                   --host 0.0.0.0 \
                   --port 8000 \
                   --tensor-parallel-size 1 \
-                  --data-parallel-multi-port-external-lb \
-                  --data-parallel-supervisor-port 8004 \
                   --data-parallel-size $((LWS_GROUP_SIZE * DP_SIZE_LOCAL)) \
                   --data-parallel-size-local $DP_SIZE_LOCAL \
                   --data-parallel-address ${LWS_LEADER_ADDRESS} \
@@ -195,6 +193,11 @@ spec:
                   --disable-uvicorn-access-log \
                   --disable-access-log-for-endpoints /health,/metrics,/v1/models \
                   ${VLLM_EXTRA_ARGS:-}
+
+                # Per-rank endpoints unless the overlay selects internal DP LB.
+                if [ "${PREFILL_EXTERNAL_LB:-1}" = "1" ]; then
+                  set -- "$@" --data-parallel-multi-port-external-lb --data-parallel-supervisor-port 8004
+                fi
 
                 case "${OFFLOADING_MODE:-off}" in
                   p2p)

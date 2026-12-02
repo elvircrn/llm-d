@@ -1,0 +1,21 @@
+- op: add
+  path: /spec/leaderWorkerTemplate/workerTemplate/metadata/annotations
+  value:
+    llm-d.ai/active-ports: "8000"
+- op: add
+  path: /spec/leaderWorkerTemplate/workerTemplate/spec/containers/0/env/-
+  value:
+    name: PREFILL_EXTERNAL_LB
+    value: "0"
+- op: replace
+  path: /spec/leaderWorkerTemplate/workerTemplate/spec/containers/0/startupProbe/httpGet/port
+  value: rank0
+- op: replace
+  path: /spec/leaderWorkerTemplate/workerTemplate/spec/containers/0/livenessProbe/httpGet/port
+  value: rank0
+- op: replace
+  path: /spec/leaderWorkerTemplate/workerTemplate/spec/containers/0/readinessProbe/httpGet/port
+  value: rank0
+- op: replace
+  path: /spec/leaderWorkerTemplate/workerTemplate/spec/containers/0/readinessProbe/httpGet/path
+  value: /health

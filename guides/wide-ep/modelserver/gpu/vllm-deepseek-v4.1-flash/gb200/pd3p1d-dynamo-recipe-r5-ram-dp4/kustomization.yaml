@@ -1,0 +1,14 @@
+# Dynamo 448125's prefill launch shape: one DP4 engine per node with internal
+# load balancing, so the node's four ranks share one EngineCore. Decode keeps
+# its per-rank sidecar; the EPP pins the prefill pod to port 8000.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r5-ram
+patches:
+  - path: prefill-internal-lb.yaml
+    target:
+      group: leaderworkerset.x-k8s.io
+      version: v1
+      kind: LeaderWorkerSet
+      name: wide-ep-ds41x-prefill
