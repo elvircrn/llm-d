@@ -1,0 +1,9 @@
+# Per-node DP4 prefill plus prefill-side P2P KV-cache sharing: a peer's
+# CPU-tier prefix is pulled instead of recomputed when the coarse placement
+# lands away from the owning rank.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r5-ram-dp4
+patches:
+  - path: prefill-p2p.yaml
