@@ -1,0 +1,43 @@
+apiVersion: leaderworkerset.x-k8s.io/v1
+kind: LeaderWorkerSet
+metadata:
+  name: wide-ep-ds41x-prefill
+spec:
+  leaderWorkerTemplate:
+    workerTemplate:
+      spec:
+        containers:
+          - name: vllm
+            resources:
+              requests:
+                cpu: "64"
+                ephemeral-storage: 256Gi
+                memory: 900Gi
+                nvidia.com/gpu: "4"
+              limits:
+                cpu: "64"
+                ephemeral-storage: 256Gi
+                memory: 940Gi
+                nvidia.com/gpu: "4"
+---
+apiVersion: leaderworkerset.x-k8s.io/v1
+kind: LeaderWorkerSet
+metadata:
+  name: wide-ep-ds41x-decode
+spec:
+  leaderWorkerTemplate:
+    workerTemplate:
+      spec:
+        containers:
+          - name: vllm
+            resources:
+              requests:
+                cpu: "64"
+                ephemeral-storage: 256Gi
+                memory: 900Gi
+                nvidia.com/gpu: "4"
+              limits:
+                cpu: "64"
+                ephemeral-storage: 256Gi
+                memory: 940Gi
+                nvidia.com/gpu: "4"

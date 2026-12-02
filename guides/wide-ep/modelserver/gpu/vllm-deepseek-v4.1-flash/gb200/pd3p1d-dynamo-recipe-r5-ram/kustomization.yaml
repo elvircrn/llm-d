@@ -1,0 +1,9 @@
+# Whole-node pod memory: dynamo 448125 allocates 300GB of CPU DRAM per
+# prefill worker (4 x 70GiB tier), which does not fit the r5 880Gi limit
+# under strict membind.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../pd3p1d-dynamo-recipe-r5
+patches:
+  - path: resources-ram.yaml
