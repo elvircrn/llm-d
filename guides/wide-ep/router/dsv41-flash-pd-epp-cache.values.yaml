@@ -1,0 +1,6 @@
+# The EPP image is present in the node image cache; nodes whose resolver
+# cannot reach ghcr.io still start it when the kubelet does not pull.
+router:
+  epp:
+    image:
+      pullPolicy: IfNotPresent
