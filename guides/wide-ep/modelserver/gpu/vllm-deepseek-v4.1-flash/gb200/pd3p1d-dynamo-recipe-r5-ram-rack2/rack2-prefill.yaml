@@ -1,0 +1,3 @@
+- op: replace
+  path: /spec/leaderWorkerTemplate/workerTemplate/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/key
+  value: node-role.kubernetes.io/hpc-rack-2
