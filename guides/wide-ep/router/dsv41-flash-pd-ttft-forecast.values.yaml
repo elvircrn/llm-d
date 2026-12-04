@@ -76,6 +76,9 @@ router:
             idleThreshold: 0
             inFlightLoadProducerName: inflight-load-producer
         - type: queue-scorer
+        - type: prefix-cache-scorer
+          parameters:
+            prefixMatchInfoProducerName: approx-prefix-cache-producer
         - type: running-requests-size-scorer
         - type: ttft-forecast-scorer
           parameters:
@@ -102,6 +105,8 @@ router:
             plugins:
               - pluginRef: prefill-filter
               - pluginRef: prefix-cache-affinity-filter
+              - pluginRef: prefix-cache-scorer
+                weight: 3
               - pluginRef: ttft-forecast-scorer
                 weight: 1
               - pluginRef: max-score-picker
