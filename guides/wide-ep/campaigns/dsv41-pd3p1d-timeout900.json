@@ -1,0 +1,132 @@
+{
+  "id": "dsv41-pd3p1d-timeout900",
+  "namespace": "vllm",
+  "source": {
+    "repo": "https://github.com/elvircrn/llm-d.git",
+    "ref": "4064388d2550433e89195e2a233a8119979648c3"
+  },
+  "vllm_image": "docker.io/vllm/vllm-openai:cu135-nightly-aarch64@sha256:9b92e056cb9e963d897f9a286b10d97fc3aab39eb08e9aa770edbcd0b6b20099",
+  "router": {
+    "chart": "oci://ghcr.io/llm-d/charts/llm-d-router-standalone",
+    "version": "v0",
+    "values": [
+      "guides/recipes/router/base.values.yaml",
+      "guides/wide-ep/router/dsv41-flash-pd.values.yaml",
+      "guides/wide-ep/router/dsv41-flash-pd-gist6.values.yaml",
+      "guides/wide-ep/router/dsv41-flash-pd-epp-cache.values.yaml"
+    ]
+  },
+  "results_pvc": "lustre-pvc-vllm",
+  "monitoring": {
+    "grafana_namespace": "vllm",
+    "grafana_service": "llmd-grafana",
+    "prometheus_service": "campaign-prometheus",
+    "auth_secret": "llmd-grafana",
+    "dashboard_uid": "wideep-overview"
+  },
+  "runner_image": "quay.io/rh-ee-ecrncevi/campaign-orchestrator:arm64-1013b",
+  "admission": "direct",
+  "aiperf_resources": {
+    "requests": {
+      "memory": "384Gi",
+      "cpu": "16"
+    },
+    "limits": {
+      "memory": "768Gi",
+      "cpu": "48"
+    }
+  },
+  "rollout_timeout_seconds": 21600,
+  "admission_timeout_seconds": 3600,
+  "cleanup_timeout_seconds": 900,
+  "continue_on_failure": false,
+  "deployment": "managed",
+  "require_monitoring": true,
+  "concurrent_campaigns": [],
+  "overlays": [
+    {
+      "name": "nightly-pd3p1d-multiport-r5-ram",
+      "path": "guides/wide-ep/modelserver/gpu/vllm-deepseek-v4.1-flash/gb200/pd3p1d-dynamo-recipe-r5-ram",
+      "model_label": "DeepSeek-V4.1-Flash",
+      "pod_selector": "llm-d.ai/model=DeepSeek-V4.1-Flash,llm-d.ai/inferenceServing=true,nm-hard.io/campaign-id=dsv41-pd3p1d-timeout900",
+      "expected_pods": 7,
+      "dimensions": {
+        "topology": "pd",
+        "prefill_nodes": 3,
+        "decode_nodes": 4,
+        "total_gpu_count": 28,
+        "prefill_max_num_batched_tokens": 32768,
+        "spec_drafts": 5,
+        "weights": "fp8-native",
+        "kv_cache": "fp8",
+        "a2a": "deep_gemm_mega_moe",
+        "kv_transfer": "nixl-push-cpuoffload-lazy-sched2-gist6-numa-ram-mp-numafix-lease900-c3018",
+        "gpu": "gb200-nvl72",
+        "decode_dp": 16,
+        "decode_ep": 16,
+        "decode_max_num_seqs": 48,
+        "nccl_nvls": "disabled",
+        "replicates_dynamo": "dynamo-448125-c3018-prefix-cache-rust-frontend-per-node-prefill-rankproxy"
+      },
+      "vllm_env": {
+        "prefill": {
+          "UCX_LOG_LEVEL": "info",
+          "KV_OFFLOAD_CPU_BYTES": "75161927680",
+          "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+          "VLLM_EXTRA_ARGS": "--max-num-seqs 64 --max-num-batched-tokens 32768 --long-prefill-token-threshold 8192 --prefill-schedule-interval 2 --prefix-cache-retention-interval 32768 --gpu-memory-utilization 0.90 --engram-config {\"cpu_offload\":true,\"embedding_across_dp\":true,\"use_thp\":false} --kv-transfer-config {\"kv_connector\":\"MultiConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"connectors\":[{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"fail\",\"kv_buffer_device\":\"cuda\",\"kv_connector_extra_config\":{\"transfer_mode\":\"push\",\"backends\":[\"UCX\"],\"enforce_handshake_compat\":false,\"kv_lease_duration\":900,\"push_registration_timeout\":900}},{\"kv_connector\":\"SimpleCPUOffloadConnector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"cpu_bytes_to_use\":75161927680,\"cpu_bytes_to_use_per_rank\":75161927680,\"lazy_offload\":true}}]}} --compilation-config {\"mode\":\"VLLM_COMPILE\",\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"cudagraph_capture_sizes\":[6,12,18,24,30,36,48,60,72,96,120,144,192,240,288,384,480,576,768,1020,1536,2046],\"decoder_replay_cudagraph_capture_sizes\":[6,12,18,24,30,36,48,60,72,96,120,144,192,240,288,384,480,576,768,1020,1536,2046,2048],\"max_cudagraph_capture_size\":2046} --numa-bind --numa-bind-nodes 0 0 1 1 --safetensors-load-strategy lazy"
+        },
+        "decode": {
+          "UCX_LOG_LEVEL": "info",
+          "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+          "VLLM_EXTRA_ARGS": "--max-num-seqs 48 --max-num-batched-tokens 480 --no-enable-prefix-caching --additional-config {\"dspark_fused_markov\":true} --max-num-inflight-kv-loads 128 --max-async-kv-loads-per-step 8 --prefill-schedule-interval 2 --gpu-memory-utilization 0.92 --engram-config {\"cpu_offload\":false,\"embedding_across_dp\":true,\"use_thp\":false} --eplb-config {\"communicator\":\"symm_mem\",\"num_redundant_experts\":16,\"window_size\":1000,\"step_interval\":3000,\"use_async\":true,\"log_balancedness\":false,\"log_balancedness_interval\":3000} --kv-transfer-config {\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_consumer\",\"kv_load_failure_policy\":\"fail\",\"kv_buffer_device\":\"cuda\",\"kv_connector_extra_config\":{\"transfer_mode\":\"push\",\"backends\":[\"UCX\"],\"enforce_handshake_compat\":false,\"kv_lease_duration\":900,\"push_registration_timeout\":900}} --compilation-config {\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"max_cudagraph_capture_size\":288,\"cudagraph_capture_sizes\":[6,12,18,24,30,36,42,48,54,60,66,72,78,84,90,96,102,108,114,120,126,132,138,144,150,156,162,168,174,180,186,192,198,204,210,216,222,228,234,240,246,252,258,264,270,276,282,288]} --numa-bind --numa-bind-nodes 0 0 1 1 --safetensors-load-strategy lazy"
+        }
+      },
+      "lws_groups": {
+        "prefill": {
+          "replicas": 3,
+          "size": 1
+        },
+        "decode": {
+          "replicas": 1,
+          "size": 4
+        }
+      }
+    }
+  ],
+  "benchmarks": [
+    {
+      "tool": "aiperf",
+      "concurrencies": [
+        3018
+      ],
+      "duration_seconds": 3600,
+      "tokenizer": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "agentic_warmup_grace_period_seconds": 3600,
+      "agentic_cache_warmup_requests_per_lane": 10
+    }
+  ],
+  "build_repo": "https://github.com/elvircrn/vllm.git",
+  "builds": [
+    {
+      "name": "engram-barrier",
+      "steps": [
+        {
+          "ref": "base-nightly-1b7ddf0ef",
+          "action": "checkout",
+          "commit": "1b7ddf0ef7cf16fe6fd4e6adc7c2a7f596518e84"
+        },
+        {
+          "ref": "engram-barrier-before-kv-init",
+          "action": "cherry-pick",
+          "commit": "f47b4a90653a0f0ca56f382f7ca95f804867124a"
+        },
+        {
+          "ref": "dp-supervisor-numa-local-rank",
+          "action": "cherry-pick",
+          "commit": "a5026a210d51079c6fa96e11be154815306f3f81"
+        }
+      ]
+    }
+  ],
+  "base_url": "http://dsv41-pd3p1d-timeout900-epp.vllm.svc.cluster.local/v1"
+}
