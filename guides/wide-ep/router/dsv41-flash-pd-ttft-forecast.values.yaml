@@ -5,9 +5,20 @@
 router:
   epp:
     image:
-      repository: quay.io/rh-ee-ecrncevi/llm-d
+      registry: quay.io
+      repository: rh-ee-ecrncevi/llm-d
       tag: epp-ttft-b62053a33
       pullPolicy: IfNotPresent
+    # Node 10.0.137.115 runs a broken host resolver (ghcr and quay lookups
+    # are refused); the EPP image is not cached there.
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values: ["10.0.137.115"]
     pluginsConfigFile: dsv41-flash-pd-ttft-forecast-config.yaml
     pluginsCustomConfig:
       dsv41-flash-pd-ttft-forecast-config.yaml: |
