@@ -65,6 +65,11 @@ router:
             prefixMatchInfoProducerName: approx-prefix-cache-producer
             addEstimatedOutputTokens: false
             syncCrossReplicaState: false
+        - type: prefix-cache-affinity-filter
+          parameters:
+            prefixMatchInfoProducerName: approx-prefix-cache-producer
+            inFlightLoadProducerName: inflight-load-producer
+            peakPrefillThroughput: 58000
         - type: active-request-scorer
           parameters:
             idleThreshold: 0
@@ -95,6 +100,7 @@ router:
           - name: prefill
             plugins:
               - pluginRef: prefill-filter
+              - pluginRef: prefix-cache-affinity-filter
               - pluginRef: ttft-forecast-scorer
                 weight: 1
               - pluginRef: max-score-picker
