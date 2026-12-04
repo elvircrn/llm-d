@@ -70,6 +70,7 @@ router:
             prefixMatchInfoProducerName: approx-prefix-cache-producer
             inFlightLoadProducerName: inflight-load-producer
             peakPrefillThroughput: 58000
+            maxTTFTPenaltyMs: 0
         - type: active-request-scorer
           parameters:
             idleThreshold: 0
