@@ -36,7 +36,7 @@ spec:
                 cpu: "64"
                 ephemeral-storage: 256Gi
                 # Request is scheduling accounting; 940Gi stays the hard cap.
-                memory: 600Gi
+                memory: 300Gi
                 nvidia.com/gpu: "4"
               limits:
                 cpu: "64"
