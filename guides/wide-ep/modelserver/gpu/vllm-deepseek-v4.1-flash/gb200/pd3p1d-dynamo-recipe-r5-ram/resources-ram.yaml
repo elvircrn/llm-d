@@ -10,7 +10,7 @@ spec:
           - name: vllm
             resources:
               requests:
-                cpu: "64"
+                cpu: "50"
                 ephemeral-storage: 256Gi
                 # Request is scheduling accounting; 940Gi stays the hard cap.
                 memory: 600Gi
@@ -33,7 +33,7 @@ spec:
           - name: vllm
             resources:
               requests:
-                cpu: "64"
+                cpu: "50"
                 ephemeral-storage: 256Gi
                 # Request is scheduling accounting; 940Gi stays the hard cap.
                 memory: 300Gi
