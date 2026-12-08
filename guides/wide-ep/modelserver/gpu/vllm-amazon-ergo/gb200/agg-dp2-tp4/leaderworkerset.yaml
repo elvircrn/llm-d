@@ -87,7 +87,7 @@ spec:
                   --enable-expert-parallel \
                   --distributed-timeout-seconds 21600 \
                   --cpu-distributed-timeout-seconds 21600 \
-                  --moe-backend flashinfer_moe_ep_mega_deep_gemm \
+                  --moe-backend flashinfer_trtllm \
                   --attention-backend FLASHINFER \
                   --attention-config '{"disable_flashinfer_q_quantization":true,"use_trtllm_attention":true}' \
                   --kv-cache-dtype fp8 \
