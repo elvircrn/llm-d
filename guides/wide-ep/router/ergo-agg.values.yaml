@@ -1,0 +1,44 @@
+# Amazon Ergo aggregated serving on GB200: prefix-cache affinity routing with
+# token-load fallback, the EPP configuration of the dsv4.1 Flash GB200
+# aggregate runs adapted to one API server per tray.
+router:
+  proxy:
+    presets:
+      envoy:
+        configMap:
+          name: ergo-agg-envoy
+
+  extraServicePorts:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8081
+
+  epp:
+    replicas: 1
+    pluginsConfigFile: "ergo-agg-config.yaml"
+    pluginsCustomConfig:
+      ergo-agg-config.yaml: |
+        apiVersion: llm-d.ai/v1alpha1
+        kind: EndpointPickerConfig
+        plugins:
+        - type: approx-prefix-cache-producer
+        - type: inflight-load-producer
+        - type: prefix-cache-affinity-filter
+          parameters:
+            affinityThreshold: 0.80
+            maxTTFTPenaltyMs: 0
+            peakPrefillThroughput: 46000
+        - type: token-load-scorer
+        schedulingProfiles:
+        - name: default
+          plugins:
+          - pluginRef: prefix-cache-affinity-filter
+          - pluginRef: token-load-scorer
+
+  modelServers:
+    targetPorts:
+      - number: 8000
+    matchLabels:
+      llm-d.ai/inferenceServing: "true"
+      llm-d.ai/model: Ergo
