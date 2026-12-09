@@ -1,0 +1,196 @@
+# Decode role of the Ergo 2P2D wide-EP shape on GB200 NVL72: one DP2 x TP4
+# engine over two 4-GPU trays, routed experts EP8 across both, NIXL KV
+# consumer for the prefill engine.
+apiVersion: leaderworkerset.x-k8s.io/v1
+kind: LeaderWorkerSet
+metadata:
+  name: vllm-ergo-decode
+  labels:
+    llm-d.ai/inferenceServing: "true"
+    llm-d.ai/model: Ergo
+    llm-d.ai/role: decode
+spec:
+  replicas: 1
+  leaderWorkerTemplate:
+    size: 2
+    workerTemplate:
+      metadata:
+        labels:
+          llm-d.ai/inferenceServing: "true"
+          llm-d.ai/model: Ergo
+          llm-d.ai/role: decode
+      spec:
+        # The NVL72 fabric ends at the rack boundary; the DP group and the
+        # cross-tray MoE dispatch ride it.
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: node-role.kubernetes.io/hpc-rack-3
+                      operator: Exists
+                    - key: nvidia.com/gpu.product
+                      operator: In
+                      values: ["NVIDIA-GB200"]
+        # Fabric-handle allocations need compute-domain membership; the
+        # cross-tray MoE dispatch and MNNVL take that path.
+        resourceClaims:
+          - name: compute-domain-channel
+            resourceClaimTemplateName: llm-d-dev-claim
+        volumes:
+          - name: dshm
+            emptyDir:
+              medium: Memory
+              sizeLimit: 256Gi
+          - name: lustre
+            persistentVolumeClaim:
+              claimName: lustre-pvc-vllm
+        containers:
+          - name: vllm
+            image: docker.io/vllm/vllm-openai:amazon-fmr-ergo
+            securityContext:
+              capabilities:
+                add:
+                  - IPC_LOCK
+                  - SYS_RAWIO
+              runAsGroup: 0
+              runAsUser: 0
+            imagePullPolicy: IfNotPresent
+            command:
+              - /bin/bash
+              - -c
+            args:
+              - |-
+                find /dev/shm -type f -delete
+
+                START_RANK=$(( ${LWS_WORKER_INDEX:-0} * DP_SIZE_LOCAL ))
+
+                export TRITON_CACHE_DIR="/mnt/lustre/jit/$HOSTNAME/triton"
+                export DG_JIT_CACHE_DIR="/mnt/lustre/jit/$HOSTNAME/deep_gemm"
+                export FLASHINFER_CACHE_DIR="/mnt/lustre/jit/$HOSTNAME/flashinfer"
+                export TORCHINDUCTOR_CACHE_DIR="/mnt/lustre/jit/$HOSTNAME/inductor"
+                export VLLM_CACHE_ROOT="/mnt/lustre/jit/$HOSTNAME/vllm"
+
+                # The wheel is installed; the server process does not need the
+                # build credential.
+                unset VLLM_BUILD_GIT_TOKEN GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_TERMINAL_PROMPT
+
+                exec vllm serve Amazon-FMR/Ergo \
+                  --served-model-name Amazon-FMR/Ergo \
+                  --host 0.0.0.0 \
+                  --port 8000 \
+                  --tensor-parallel-size 4 \
+                  --data-parallel-size $((LWS_GROUP_SIZE * DP_SIZE_LOCAL)) \
+                  --data-parallel-size-local $DP_SIZE_LOCAL \
+                  --data-parallel-address ${LWS_LEADER_ADDRESS} \
+                  --data-parallel-rpc-port 5555 \
+                  --data-parallel-start-rank $START_RANK \
+                  --enable-expert-parallel \
+                  --distributed-timeout-seconds 21600 \
+                  --cpu-distributed-timeout-seconds 21600 \
+                  --moe-backend flashinfer_trtllm \
+                  --attention-backend FLASHINFER \
+                  --attention-config '{"disable_flashinfer_q_quantization":true,"use_trtllm_attention":true}' \
+                  --kv-cache-dtype fp8 \
+                  --kv-cache-dtype-skip-layers sliding_window \
+                  --enable-batch-sharded-sampling \
+                  --max-model-len 1048576 \
+                  --max-num-seqs 64 \
+                  --max-num-batched-tokens 8192 \
+                  --no-enable-prefix-caching \
+                  --async-scheduling \
+                  --override-generation-config '{"max_new_tokens":131072}' \
+                  --enable-auto-tool-choice \
+                  --tool-call-parser ergo \
+                  --tool-strict-level function \
+                  --reasoning-parser ergo \
+                  --disable-uvicorn-access-log \
+                  --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_consumer","kv_load_failure_policy":"fail"}'
+            env:
+              - name: HF_HUB_CACHE
+                value: /mnt/lustre
+              - name: HF_HUB_DISABLE_XET
+                value: "1"
+              - name: DP_SIZE_LOCAL
+                value: "1"
+              - name: VLLM_USE_RUST_FRONTEND
+                value: "0"
+              - name: VLLM_ENGINE_READY_TIMEOUT_S
+                value: "7200"
+              - name: VLLM_RPC_TIMEOUT
+                value: "600000"
+              - name: VLLM_LOG_STATS_INTERVAL
+                value: "1"
+              - name: VLLM_HTTP_TIMEOUT_KEEP_ALIVE
+                value: "600"
+              - name: VLLM_SERVER_DEV_MODE
+                value: "1"
+              - name: VLLM_ALLREDUCE_USE_SYMM_MEM
+                value: "0"
+              - name: VLLM_RANDOMIZE_DP_DUMMY_INPUTS
+                value: "1"
+              - name: NCCL_CUMEM_ENABLE
+                value: "1"
+              - name: NCCL_MNNVL_ENABLE
+                value: "1"
+              - name: NCCL_NVLS_ENABLE
+                value: "0"
+              - name: PYTORCH_CUDA_ALLOC_CONF
+                value: expandable_segments:True
+              - name: PYTHONUNBUFFERED
+                value: "1"
+              - name: GLOO_SOCKET_IFNAME
+                value: eth0
+              - name: NCCL_SOCKET_IFNAME
+                value: eth0
+              - name: NCCL_IB_HCA
+                value: ibp
+              # The pods have no RDMA devices; NIXL's UCX transport rides the
+              # pod network and CUDA IPC.
+              - name: UCX_TLS
+                value: tcp,cuda_copy,sm
+              - name: UCX_CUDA_IPC_ENABLE_MNNVL
+                value: "1"
+            ports:
+              - containerPort: 8000
+                name: http
+                protocol: TCP
+            startupProbe:
+              httpGet:
+                path: /health
+                port: http
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 720
+            livenessProbe:
+              httpGet:
+                path: /health
+                port: http
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
+            readinessProbe:
+              httpGet:
+                path: /health
+                port: http
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+            resources:
+              claims:
+                - name: compute-domain-channel
+              limits:
+                cpu: 32
+                ephemeral-storage: 256Gi
+                memory: 512Gi
+                nvidia.com/gpu: "4"
+              requests:
+                cpu: 32
+                ephemeral-storage: 256Gi
+                memory: 512Gi
+                nvidia.com/gpu: "4"
+            volumeMounts:
+              - mountPath: /dev/shm
+                name: dshm
+              - mountPath: /mnt/lustre
+                name: lustre

@@ -1,0 +1,53 @@
+# Amazon Ergo 2P2D wide-EP serving on GB200: prefill always goes to a
+# prefill engine and decode to a decode engine, the dsv4.1 Flash GB200
+# disaggregated profile retargeted at the Ergo pods and their single port.
+router:
+  proxy:
+    presets:
+      envoy:
+        configMap:
+          name: ergo-pd-envoy
+
+  extraServicePorts:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8081
+
+  epp:
+    replicas: 1
+    pluginsConfigFile: "ergo-pd-config.yaml"
+    pluginsCustomConfig:
+      ergo-pd-config.yaml: |
+        apiVersion: llm-d.ai/v1alpha1
+        kind: EndpointPickerConfig
+        plugins:
+        - type: always-disagg-pd-decider
+        - type: disagg-profile-handler
+          parameters:
+            deciders:
+              prefill: always-disagg-pd-decider
+        - type: prefill-filter
+        - type: decode-filter
+        - type: inflight-load-producer
+        - type: token-load-scorer
+        - type: active-request-scorer
+        - type: max-score-picker
+        schedulingProfiles:
+        - name: prefill
+          plugins:
+          - pluginRef: prefill-filter
+          - pluginRef: token-load-scorer
+          - pluginRef: max-score-picker
+        - name: decode
+          plugins:
+          - pluginRef: decode-filter
+          - pluginRef: active-request-scorer
+          - pluginRef: max-score-picker
+
+  modelServers:
+    targetPorts:
+      - number: 8000
+    matchLabels:
+      llm-d.ai/inferenceServing: "true"
+      llm-d.ai/model: Ergo
