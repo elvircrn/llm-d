@@ -86,6 +86,7 @@ spec:
                   --data-parallel-rpc-port 5555 \
                   --data-parallel-start-rank $START_RANK \
                   --enable-expert-parallel \
+                  --enable-cumem-allocator \
                   --distributed-timeout-seconds 21600 \
                   --cpu-distributed-timeout-seconds 21600 \
                   --moe-backend flashinfer_trtllm \
