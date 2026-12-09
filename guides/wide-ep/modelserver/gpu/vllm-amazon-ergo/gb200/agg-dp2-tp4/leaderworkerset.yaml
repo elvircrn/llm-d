@@ -18,7 +18,6 @@ spec:
           llm-d.ai/inferenceServing: "true"
           llm-d.ai/model: Ergo
       spec:
-        serviceAccountName: amazon-ergo
         # The NVL72 fabric ends at the rack boundary; the DP group and the
         # cross-tray MoE dispatch ride it.
         affinity:
