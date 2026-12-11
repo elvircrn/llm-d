@@ -61,7 +61,7 @@ spec:
               - --prefill-max-retries=3
               - --zap-log-level=1
               - --secure-proxy=false
-            image: quay.io/rh-ee-ecrncevi/llm-d:sidecar-d33b997b
+            image: quay.io/rh-ee-ecrncevi/llm-d:sidecar-transferid-b4f48801
             imagePullPolicy: IfNotPresent
             ports:
               - containerPort: 8000
